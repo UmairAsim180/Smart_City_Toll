@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1426">
+  <title>Reports | Smart City Toll</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="Smart City Toll home">
+      <span class="brand-mark" aria-hidden="true">SC</span>
+      <span class="brand-copy"><strong>SMART CITY</strong><small>TOLL & ENFORCEMENT</small></span>
+    </a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="index.html">Home</a><a href="manage.html">Manage</a><a href="search.html">Search</a><a class="active" href="report.html">Reports</a>
+    </nav>
+    <span class="system-state"><i></i> OPERATIONS PORTAL</span>
+  </header>
+
+  <main class="page-main">
+    <section class="page-heading">
+      <p class="eyebrow"><span class="eyebrow-line"></span> SQL REPORTING / 03</p>
+      <h1>Numbers with <span>context.</span></h1>
+      <p>Run database-calculated summaries for fines, toll revenue, and challan status.</p>
+    </section>
+
+    <section class="report-grid">
+      <article class="panel report-card">
+        <div class="report-card-top"><span class="tool-number">01</span><span class="report-tag">PROCEDURE</span></div>
+        <h2>Fines per owner</h2>
+        <p>Summarize fine amounts by vehicle owner.</p>
+        <button class="button button-amber report-button" type="button" data-report="fines">Run report <span aria-hidden="true">→</span></button>
+        <p class="calculation-note">Calculated by: stored procedure <code>fines_report</code></p>
+      </article>
+      <article class="panel report-card">
+        <div class="report-card-top"><span class="tool-number">02</span><span class="report-tag">PROCEDURE</span></div>
+        <h2>Toll revenue per plaza</h2>
+        <p>Review toll revenue grouped by plaza.</p>
+        <button class="button button-amber report-button" type="button" data-report="revenue">Run report <span aria-hidden="true">→</span></button>
+        <p class="calculation-note">Calculated by: stored procedure <code>toll_revenue_report</code></p>
+      </article>
+      <article class="panel report-card">
+        <div class="report-card-top"><span class="tool-number">03</span><span class="report-tag">GROUP BY</span></div>
+        <h2>Challans by status</h2>
+        <p>Count challans and total fines for each status.</p>
+        <button class="button button-amber report-button" type="button" data-report="status">Run report <span aria-hidden="true">→</span></button>
+        <p class="calculation-note">Calculated by: query <code>challanStatus</code></p>
+      </article>
+    </section>
+
+    <section class="panel results-panel report-results">
+      <div class="panel-heading results-heading">
+        <div><p class="eyebrow">REPORT OUTPUT</p><h2 id="report-title">No report selected</h2></div>
+        <span class="result-indicator"><i></i> SQL-CALCULATED</span>
+      </div>
+      <p id="report-query" class="query-description">Choose a report to display its database results.</p>
+      <div id="report-message" class="message-box" role="status" aria-live="polite" hidden></div>
+      <div class="table-wrap">
+        <table id="report-results" class="data-table"></table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><span>SMART CITY TOLL & TRAFFIC ENFORCEMENT</span><a href="index.html">Back to home ↑</a></footer>
+  <script src="js/table.js"></script>
+  <script src="js/report.js"></script>
+</body>
+</html>

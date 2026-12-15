@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1426">
+  <title>Search records | Smart City Toll</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="Smart City Toll home">
+      <span class="brand-mark" aria-hidden="true">SC</span>
+      <span class="brand-copy"><strong>SMART CITY</strong><small>TOLL & ENFORCEMENT</small></span>
+    </a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="index.html">Home</a><a href="manage.html">Manage</a><a class="active" href="search.html">Search</a><a href="report.html">Reports</a>
+    </nav>
+    <span class="system-state"><i></i> OPERATIONS PORTAL</span>
+  </header>
+
+  <main class="page-main">
+    <section class="page-heading">
+      <p class="eyebrow"><span class="eyebrow-line"></span> DATABASE LOOKUP / 02</p>
+      <h1>Find the <span>full story.</span></h1>
+      <p>Search across related records and see the query concept behind each result.</p>
+    </section>
+
+    <section class="search-tools">
+      <article class="panel search-panel">
+        <div class="tool-heading"><span class="tool-number">01</span><div><h2>Plate lookup</h2><p>Vehicle, owner, violation and challan details</p></div></div>
+        <form id="plate-form" class="inline-form">
+          <label class="sr-only" for="plate-input">Plate number</label>
+          <input id="plate-input" name="plate" type="text" placeholder="Enter a plate number, e.g. LEA-1234">
+          <button class="button button-amber" type="submit">Search <span aria-hidden="true">→</span></button>
+        </form>
+      </article>
+      <article class="panel search-panel">
+        <div class="tool-heading"><span class="tool-number">02</span><div><h2>Unfined violations</h2><p>Find detected violations without a linked challan</p></div></div>
+        <button id="unfined-button" class="button button-amber" type="button">Show violations not yet fined <span aria-hidden="true">→</span></button>
+      </article>
+      <article class="panel search-panel">
+        <div class="tool-heading"><span class="tool-number">03</span><div><h2>Owner's unpaid challans</h2><p>List outstanding challans for one vehicle owner</p></div></div>
+        <form id="unpaid-form" class="inline-form">
+          <label class="sr-only" for="owner-id-input">Owner ID</label>
+          <input id="owner-id-input" name="ownerId" type="text" placeholder="Enter owner ID">
+          <button class="button button-amber" type="submit">Show challans <span aria-hidden="true">→</span></button>
+        </form>
+      </article>
+    </section>
+
+    <section class="panel results-panel">
+      <div class="panel-heading results-heading">
+        <div><p class="eyebrow">QUERY RESULTS</p><h2 id="results-title">Ready when you are</h2></div>
+        <span class="result-indicator"><i></i> LIVE DATABASE</span>
+      </div>
+      <p id="query-description" class="query-description">Choose a search above to run a database query.</p>
+      <div id="search-message" class="message-box" role="status" aria-live="polite" hidden></div>
+      <div class="table-wrap">
+        <table id="search-results" class="data-table"></table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><span>SMART CITY TOLL & TRAFFIC ENFORCEMENT</span><a href="index.html">Back to home ↑</a></footer>
+  <script src="js/table.js"></script>
+  <script src="js/search.js"></script>
+</body>
+</html>
