@@ -102,18 +102,28 @@ INSERT INTO Violation_Type (violation_code, description, base_fine_amount) VALUE
 ('V05', 'Illegal parking',      1000.00);
 
 -- ---------------------------------------------------------------------
+-- 9. System_User (inserted BEFORE Traffic_Violation: it is referenced by verified_by) (password_hash values are dummy placeholders)
+-- ---------------------------------------------------------------------
+INSERT INTO System_User (username, password_hash, role) VALUES
+('admin',        '$2b$10$dummyhashadmin000000000000000000000000000000000000', 'Admin'),
+('operator_ravi','$2b$10$dummyhashoperator0000000000000000000000000000000', 'Toll_Operator'),
+('police_ali',   '$2b$10$dummyhashpolice000000000000000000000000000000000', 'Traffic_Police'),
+('police_sara',  '$2b$10$dummyhashpolice200000000000000000000000000000000', 'Traffic_Police');
+
+-- ---------------------------------------------------------------------
 -- 9. Traffic_Violation (ids 1-8)
 --    speed_recorded is filled only for V01 (speeding)
+--    verified_by = police user id; NULL for violations still under review (5, 6, 8)
 -- ---------------------------------------------------------------------
-INSERT INTO Traffic_Violation (plate_no, device_id, violation_code, `timestamp`, evidence_image_url, speed_recorded) VALUES
-('LEA-1234', 'DEV-RAD-01',  'V01', '2026-12-02 13:20:00', 'https://evidence.example/img/001.jpg', 132),
-('LEB-5678', 'DEV-ANPR-01', 'V02', '2026-12-03 09:10:00', 'https://evidence.example/img/002.jpg', NULL),
-('LEC-3456', 'DEV-RAD-02',  'V01', '2026-12-04 15:30:00', 'https://evidence.example/img/003.jpg', 145),
-('ICT-9012', 'DEV-ANPR-02', 'V04', '2026-12-05 12:00:00', 'https://evidence.example/img/004.jpg', NULL),
-('RIA-7890', 'DEV-ANPR-03', 'V05', '2026-12-06 19:45:00', 'https://evidence.example/img/005.jpg', NULL),
-('LED-1122', 'DEV-RAD-01',  'V01', '2026-12-08 08:05:00', 'https://evidence.example/img/006.jpg', 125),
-('FSD-3344', 'DEV-ANPR-01', 'V03', '2026-12-09 21:15:00', 'https://evidence.example/img/007.jpg', NULL),
-('LEE-5566', 'DEV-RAD-02',  'V01', '2026-12-10 10:50:00', 'https://evidence.example/img/008.jpg', 128);
+INSERT INTO Traffic_Violation (plate_no, device_id, violation_code, `timestamp`, evidence_image_url, speed_recorded, verified_by) VALUES
+('LEA-1234', 'DEV-RAD-01',  'V01', '2026-12-02 13:20:00', 'https://evidence.example/img/001.jpg', 132, 3),
+('LEB-5678', 'DEV-ANPR-01', 'V02', '2026-12-03 09:10:00', 'https://evidence.example/img/002.jpg', NULL, 4),
+('LEC-3456', 'DEV-RAD-02',  'V01', '2026-12-04 15:30:00', 'https://evidence.example/img/003.jpg', 145, 3),
+('ICT-9012', 'DEV-ANPR-02', 'V04', '2026-12-05 12:00:00', 'https://evidence.example/img/004.jpg', NULL, 4),
+('RIA-7890', 'DEV-ANPR-03', 'V05', '2026-12-06 19:45:00', 'https://evidence.example/img/005.jpg', NULL, NULL),
+('LED-1122', 'DEV-RAD-01',  'V01', '2026-12-08 08:05:00', 'https://evidence.example/img/006.jpg', 125, NULL),
+('FSD-3344', 'DEV-ANPR-01', 'V03', '2026-12-09 21:15:00', 'https://evidence.example/img/007.jpg', NULL, 3),
+('LEE-5566', 'DEV-RAD-02',  'V01', '2026-12-10 10:50:00', 'https://evidence.example/img/008.jpg', 128, NULL);
 
 -- ---------------------------------------------------------------------
 -- 10. Fine_Challan (ids 1-7)
@@ -144,14 +154,6 @@ INSERT INTO Payment (owner_id, challan_id, tag_id, amount_paid, payment_method, 
 (4, NULL, 'TAG-0004',  100.00, 'Credit Card',   '2026-12-02 08:40:00'),
 (6, NULL, 'TAG-0006', 1000.00, 'JazzCash',      '2026-12-01 19:10:00');
 
--- ---------------------------------------------------------------------
--- 12. System_User (password_hash values are dummy placeholders)
--- ---------------------------------------------------------------------
-INSERT INTO System_User (username, password_hash, role) VALUES
-('admin',        '$2b$10$dummyhashadmin000000000000000000000000000000000000', 'Admin'),
-('operator_ravi','$2b$10$dummyhashoperator0000000000000000000000000000000', 'Toll_Operator'),
-('police_ali',   '$2b$10$dummyhashpolice000000000000000000000000000000000', 'Traffic_Police'),
-('police_sara',  '$2b$10$dummyhashpolice200000000000000000000000000000000', 'Traffic_Police');
 
 -- =====================================================================
 -- Quick sanity check: row count per table

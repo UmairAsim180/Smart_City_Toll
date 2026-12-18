@@ -122,8 +122,20 @@ CREATE TABLE Violation_Type (
 );
 
 -- ---------------------------------------------------------------------
--- 9. Traffic_Violation : a detected violation
+-- 9. System_User (created BEFORE Traffic_Violation because it is referenced by it) : staff accounts
+-- ---------------------------------------------------------------------
+CREATE TABLE System_User (
+    user_id       INT AUTO_INCREMENT PRIMARY KEY,
+    username      VARCHAR(50)  NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    role          VARCHAR(30)  NOT NULL,
+    CONSTRAINT chk_user_role CHECK (role IN ('Admin','Toll_Operator','Traffic_Police'))
+);
+
+-- ---------------------------------------------------------------------
+-- 10. Traffic_Violation : a detected violation
 --    speed_recorded is only filled for speeding (so it is nullable)
+--    verified_by is the police/admin user who verified it (NULL = not yet verified)
 -- ---------------------------------------------------------------------
 CREATE TABLE Traffic_Violation (
     violation_id       INT AUTO_INCREMENT PRIMARY KEY,
@@ -133,9 +145,11 @@ CREATE TABLE Traffic_Violation (
     `timestamp`        DATETIME    NOT NULL,
     evidence_image_url VARCHAR(255),
     speed_recorded     INT NULL,
+    verified_by        INT NULL,
     CONSTRAINT fk_tv_vehicle FOREIGN KEY (plate_no)       REFERENCES Vehicle(plate_no),
     CONSTRAINT fk_tv_device  FOREIGN KEY (device_id)      REFERENCES Device(device_id),
     CONSTRAINT fk_tv_type    FOREIGN KEY (violation_code) REFERENCES Violation_Type(violation_code),
+    CONSTRAINT fk_tv_verifier FOREIGN KEY (verified_by)   REFERENCES System_User(user_id),
     CONSTRAINT chk_tv_speed  CHECK (speed_recorded IS NULL OR speed_recorded > 0)
 );
 
@@ -185,16 +199,6 @@ CREATE TABLE Payment (
     )
 );
 
--- ---------------------------------------------------------------------
--- 12. System_User : staff accounts
--- ---------------------------------------------------------------------
-CREATE TABLE System_User (
-    user_id       INT AUTO_INCREMENT PRIMARY KEY,
-    username      VARCHAR(50)  NOT NULL UNIQUE,
-    password_hash VARCHAR(255) NOT NULL,
-    role          VARCHAR(30)  NOT NULL,
-    CONSTRAINT chk_user_role CHECK (role IN ('Admin','Toll_Operator','Traffic_Police'))
-);
 
 -- =====================================================================
 -- Quick check after running: should list 12 tables
