@@ -19,7 +19,15 @@ CREATE TABLE Vehicle_Owner (
     phone      VARCHAR(15)  NOT NULL,
     email      VARCHAR(100) UNIQUE,
     address    TEXT         NOT NULL,
-    CONSTRAINT chk_owner_cnic  CHECK (cnic IS NULL OR cnic LIKE '_____-_______-_'),
+    CONSTRAINT chk_owner_phone
+	CHECK (
+    phone REGEXP '^03[0-9]{2}-[0-9]{7}$'
+	),
+    CONSTRAINT chk_owner_cnic
+	CHECK (
+    cnic IS NULL
+    OR cnic REGEXP '^[0-9]{5}-[0-9]{7}-[0-9]$'
+	),
     CONSTRAINT chk_owner_email CHECK (email IS NULL OR email LIKE '%_@_%._%')
 );
 
@@ -34,7 +42,9 @@ CREATE TABLE Vehicle (
     color             VARCHAR(30) NOT NULL,
     registration_city VARCHAR(50) NOT NULL,
     CONSTRAINT fk_vehicle_owner FOREIGN KEY (owner_id)
-        REFERENCES Vehicle_Owner(owner_id)
+        REFERENCES Vehicle_Owner(owner_id),
+	CONSTRAINT chk_vehicle_plate
+	CHECK (plate_no REGEXP '^[A-Z]{3}-[0-9]{4}$')
 );
 
 -- ---------------------------------------------------------------------
@@ -173,7 +183,11 @@ CREATE TABLE Fine_Challan (
     CONSTRAINT chk_challan_amount CHECK (total_amount > 0),
     CONSTRAINT chk_challan_dates  CHECK (due_date >= issue_date),
     CONSTRAINT chk_challan_status CHECK (status IN ('Unpaid','Paid','Overdue')),
-    CONSTRAINT chk_challan_source CHECK (violation_id IS NOT NULL OR transaction_id IS NOT NULL)
+    CONSTRAINT chk_challan_source CHECK (
+    (violation_id IS NOT NULL AND transaction_id IS NULL)
+    OR
+    (violation_id IS NULL AND transaction_id IS NOT NULL)
+)
 );
 
 -- ---------------------------------------------------------------------
