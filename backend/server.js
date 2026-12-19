@@ -9,7 +9,6 @@ const port = process.env.PORT || 3000;
 app.use(express.json());
 app.use(express.static(path.join(__dirname, '..', 'frontend')));
 
-// Send the original database message and error code to the frontend.
 function sendDatabaseError(res, error) {
   res.status(400).json({
     error: error.sqlMessage || error.message,
@@ -17,7 +16,6 @@ function sendDatabaseError(res, error) {
   });
 }
 
-// List all vehicle owners.
 app.get('/api/owners', async (req, res) => {
   try {
     const [rows] = await pool.query(queries.getOwners);
@@ -27,7 +25,6 @@ app.get('/api/owners', async (req, res) => {
   }
 });
 
-// Create a vehicle owner.
 app.post('/api/owners', async (req, res) => {
   try {
     const { cnic, full_name, phone, email, address } = req.body;
@@ -38,7 +35,6 @@ app.post('/api/owners', async (req, res) => {
   }
 });
 
-// Update a vehicle owner using the ID from the URL.
 app.put('/api/owners/:id', async (req, res) => {
   try {
     const { cnic, full_name, phone, email, address } = req.body;
@@ -51,7 +47,6 @@ app.put('/api/owners/:id', async (req, res) => {
   }
 });
 
-// Delete a vehicle owner using the ID from the URL.
 app.delete('/api/owners/:id', async (req, res) => {
   try {
     const [result] = await pool.query(queries.deleteOwner, [req.params.id]);
@@ -61,7 +56,6 @@ app.delete('/api/owners/:id', async (req, res) => {
   }
 });
 
-// List all vehicles.
 app.get('/api/vehicles', async (req, res) => {
   try {
     const [rows] = await pool.query(queries.getVehicles);
@@ -71,7 +65,6 @@ app.get('/api/vehicles', async (req, res) => {
   }
 });
 
-// Create a vehicle.
 app.post('/api/vehicles', async (req, res) => {
   try {
     const { plate_no, owner_id, make, model, color, registration_city } = req.body;
@@ -84,7 +77,6 @@ app.post('/api/vehicles', async (req, res) => {
   }
 });
 
-// Update a vehicle using the plate number from the URL.
 app.put('/api/vehicles/:plate', async (req, res) => {
   try {
     const { owner_id, make, model, color, registration_city } = req.body;
@@ -97,7 +89,6 @@ app.put('/api/vehicles/:plate', async (req, res) => {
   }
 });
 
-// Delete a vehicle using the plate number from the URL.
 app.delete('/api/vehicles/:plate', async (req, res) => {
   try {
     const [result] = await pool.query(queries.deleteVehicle, [req.params.plate]);
@@ -107,7 +98,6 @@ app.delete('/api/vehicles/:plate', async (req, res) => {
   }
 });
 
-// Search all violation and challan details for a vehicle plate.
 app.get('/api/search/plate/:plate', async (req, res) => {
   try {
     const [rows] = await pool.query(queries.searchByPlate, [req.params.plate]);
@@ -117,7 +107,6 @@ app.get('/api/search/plate/:plate', async (req, res) => {
   }
 });
 
-// List violations that do not have a challan.
 app.get('/api/search/unfined-violations', async (req, res) => {
   try {
     const [rows] = await pool.query(queries.unfinedViolations);
@@ -127,7 +116,6 @@ app.get('/api/search/unfined-violations', async (req, res) => {
   }
 });
 
-// List unpaid challans for one vehicle owner.
 app.get('/api/search/owner-unpaid/:ownerId', async (req, res) => {
   try {
     const [rows] = await pool.query(queries.ownerUnpaid, [req.params.ownerId]);
@@ -137,7 +125,6 @@ app.get('/api/search/owner-unpaid/:ownerId', async (req, res) => {
   }
 });
 
-// Return the fines-per-owner stored procedure rows.
 app.get('/api/report/fines-per-owner', async (req, res) => {
   try {
     const [rows] = await pool.query(queries.finesReport);
@@ -147,7 +134,6 @@ app.get('/api/report/fines-per-owner', async (req, res) => {
   }
 });
 
-// Return the toll-revenue stored procedure rows.
 app.get('/api/report/toll-revenue', async (req, res) => {
   try {
     const [rows] = await pool.query(queries.tollRevenue);
@@ -157,7 +143,6 @@ app.get('/api/report/toll-revenue', async (req, res) => {
   }
 });
 
-// Summarize challans by status.
 app.get('/api/report/challan-status', async (req, res) => {
   try {
     const [rows] = await pool.query(queries.challanStatus);
@@ -167,7 +152,6 @@ app.get('/api/report/challan-status', async (req, res) => {
   }
 });
 
-// Verify the database before starting the HTTP server.
 async function startServer() {
   try {
     await pool.query(queries.connectionCheck);

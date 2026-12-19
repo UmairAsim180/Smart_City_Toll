@@ -1,23 +1,15 @@
--- =====================================================================
--- Smart City Toll & Traffic Enforcement System
--- 12-table relational schema (3NF) for MySQL 8.0.16+ (CHECK is enforced)
--- Run this whole file in MySQL Workbench (lightning bolt button).
--- Tables are created in dependency order: parents first, children after.
--- =====================================================================
+======
 
 DROP DATABASE IF EXISTS toll_system;
 CREATE DATABASE toll_system;
 USE toll_system;
 
--- ---------------------------------------------------------------------
--- 1. Vehicle_Owner : a person who owns vehicles
--- ---------------------------------------------------------------------
 CREATE TABLE Vehicle_Owner (
     owner_id   INT AUTO_INCREMENT PRIMARY KEY,
-    cnic       VARCHAR(15)  UNIQUE,                 -- format 35202-1234567-1
+    cnic       VARCHAR(15)  UNIQUE NOT NULL,                 
     full_name  VARCHAR(100) NOT NULL,
     phone      VARCHAR(15)  NOT NULL,
-    email      VARCHAR(100) UNIQUE,
+    email      VARCHAR(100) UNIQUE NOT NULL,
     address    TEXT         NOT NULL,
     CONSTRAINT chk_owner_phone
 	CHECK (
@@ -31,14 +23,11 @@ CREATE TABLE Vehicle_Owner (
     CONSTRAINT chk_owner_email CHECK (email IS NULL OR email LIKE '%_@_%._%')
 );
 
--- ---------------------------------------------------------------------
--- 2. Vehicle : each vehicle belongs to one owner (1:N)
--- ---------------------------------------------------------------------
 CREATE TABLE Vehicle (
     plate_no          VARCHAR(15) PRIMARY KEY,
     owner_id          INT         NOT NULL,
-    make              VARCHAR(50),
-    model             VARCHAR(50),
+    make              VARCHAR(50) NOT NULL,
+    model             VARCHAR(50) NOT NULL,
     color             VARCHAR(30) NOT NULL,
     registration_city VARCHAR(50) NOT NULL,
     CONSTRAINT fk_vehicle_owner FOREIGN KEY (owner_id)
@@ -47,9 +36,6 @@ CREATE TABLE Vehicle (
 	CHECK (plate_no REGEXP '^[A-Z]{3}-[0-9]{4}$')
 );
 
--- ---------------------------------------------------------------------
--- 3. RFID_Tag : at most one tag per vehicle (1:1 via UNIQUE plate_no)
--- ---------------------------------------------------------------------
 CREATE TABLE RFID_Tag (
     tag_id     VARCHAR(50)   PRIMARY KEY,
     plate_no   VARCHAR(15)   NOT NULL UNIQUE,
@@ -62,9 +48,6 @@ CREATE TABLE RFID_Tag (
     CONSTRAINT chk_tag_status  CHECK (status IN ('Active','Blocked','Suspended'))
 );
 
--- ---------------------------------------------------------------------
--- 4. Toll_Plaza
--- ---------------------------------------------------------------------
 CREATE TABLE Toll_Plaza (
     plaza_id     INT AUTO_INCREMENT PRIMARY KEY,
     name         VARCHAR(100) NOT NULL,
@@ -72,9 +55,6 @@ CREATE TABLE Toll_Plaza (
     city         VARCHAR(50)  NOT NULL
 );
 
--- ---------------------------------------------------------------------
--- 5. Toll_Lane : a plaza has many lanes (1:N)
--- ---------------------------------------------------------------------
 CREATE TABLE Toll_Lane (
     lane_id     INT AUTO_INCREMENT PRIMARY KEY,
     plaza_id    INT         NOT NULL,
@@ -82,16 +62,11 @@ CREATE TABLE Toll_Lane (
     lane_type   VARCHAR(20) NOT NULL,
     CONSTRAINT fk_lane_plaza FOREIGN KEY (plaza_id)
         REFERENCES Toll_Plaza(plaza_id),
-    CONSTRAINT uq_plaza_lane UNIQUE (plaza_id, lane_number),  -- no duplicate lane numbers in a plaza
+    CONSTRAINT uq_plaza_lane UNIQUE (plaza_id, lane_number), 
     CONSTRAINT chk_lane_number CHECK (lane_number > 0),
     CONSTRAINT chk_lane_type   CHECK (lane_type IN ('M-Tag','Cash','Hybrid'))
 );
 
--- ---------------------------------------------------------------------
--- 6. Toll_Transaction : a tag crossing a lane
---    NOTE: status is VARCHAR(30) because 'Failed (Insufficient Funds)'
---    is 27 characters (too long for VARCHAR(20)).
--- ---------------------------------------------------------------------
 CREATE TABLE Toll_Transaction (
     transaction_id  INT AUTO_INCREMENT PRIMARY KEY,
     tag_id          VARCHAR(50)  NOT NULL,
@@ -105,10 +80,6 @@ CREATE TABLE Toll_Transaction (
     CONSTRAINT chk_txn_status CHECK (status IN ('Success','Failed (Insufficient Funds)'))
 );
 
--- ---------------------------------------------------------------------
--- 7. Device : ANPR cameras and speed radars; lane_id is optional
---    (a roadside radar is not attached to any toll lane)
--- ---------------------------------------------------------------------
 CREATE TABLE Device (
     device_id       VARCHAR(30)  PRIMARY KEY,
     lane_id         INT          NULL,
@@ -121,19 +92,13 @@ CREATE TABLE Device (
     CONSTRAINT chk_device_status CHECK (status IN ('Online','Offline','Maintenance'))
 );
 
--- ---------------------------------------------------------------------
--- 8. Violation_Type : catalogue of violations and their base fine
--- ---------------------------------------------------------------------
 CREATE TABLE Violation_Type (
-    violation_code  VARCHAR(10)  PRIMARY KEY,        -- e.g. V01
+    violation_code  VARCHAR(10)  PRIMARY KEY,       
     description     VARCHAR(200),
     base_fine_amount DECIMAL(8,2) NOT NULL,
     CONSTRAINT chk_vt_fine CHECK (base_fine_amount > 0)
 );
 
--- ---------------------------------------------------------------------
--- 9. System_User (created BEFORE Traffic_Violation because it is referenced by it) : staff accounts
--- ---------------------------------------------------------------------
 CREATE TABLE System_User (
     user_id       INT AUTO_INCREMENT PRIMARY KEY,
     username      VARCHAR(50)  NOT NULL UNIQUE,
@@ -142,11 +107,6 @@ CREATE TABLE System_User (
     CONSTRAINT chk_user_role CHECK (role IN ('Admin','Toll_Operator','Traffic_Police'))
 );
 
--- ---------------------------------------------------------------------
--- 10. Traffic_Violation : a detected violation
---    speed_recorded is only filled for speeding (so it is nullable)
---    verified_by is the police/admin user who verified it (NULL = not yet verified)
--- ---------------------------------------------------------------------
 CREATE TABLE Traffic_Violation (
     violation_id       INT AUTO_INCREMENT PRIMARY KEY,
     plate_no           VARCHAR(15) NOT NULL,
@@ -163,11 +123,6 @@ CREATE TABLE Traffic_Violation (
     CONSTRAINT chk_tv_speed  CHECK (speed_recorded IS NULL OR speed_recorded > 0)
 );
 
--- ---------------------------------------------------------------------
--- 10. Fine_Challan : a fine for a violation OR a failed toll
---     Each of the two links is UNIQUE (1:1), both are nullable,
---     and the CHECK forces at least one of them to be filled.
--- ---------------------------------------------------------------------
 CREATE TABLE Fine_Challan (
     challan_id     INT AUTO_INCREMENT PRIMARY KEY,
     violation_id   INT NULL UNIQUE,
@@ -190,10 +145,6 @@ CREATE TABLE Fine_Challan (
 )
 );
 
--- ---------------------------------------------------------------------
--- 11. Payment : either pays a challan OR tops up a tag, never both
---     challan_id is UNIQUE so one challan has at most one payment (1:1)
--- ---------------------------------------------------------------------
 CREATE TABLE Payment (
     payment_id     INT AUTO_INCREMENT PRIMARY KEY,
     owner_id       INT NOT NULL,
@@ -214,7 +165,4 @@ CREATE TABLE Payment (
 );
 
 
--- =====================================================================
--- Quick check after running: should list 12 tables
--- =====================================================================
 SHOW TABLES;

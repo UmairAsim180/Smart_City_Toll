@@ -1,9 +1,4 @@
--- =====================================================================
--- procedures.sql : stored procedures for the Report page
--- Run AFTER schema.sql and seed.sql (in MySQL Workbench).
--- DELIMITER is changed so the semicolons inside a procedure do not
--- end the CREATE statement early.
--- =====================================================================
+
 USE toll_system;
 
 DROP PROCEDURE IF EXISTS fines_report;
@@ -11,15 +6,6 @@ DROP PROCEDURE IF EXISTS toll_revenue_report;
 
 DELIMITER //
 
--- ---------------------------------------------------------------------
--- fines_report : total challans, total fines and unpaid amount per owner.
--- A challan belongs to a vehicle in one of two ways:
---   (a) through a Traffic_Violation, or
---   (b) through a failed Toll_Transaction (tag -> vehicle).
--- The derived table "c" (a subquery in FROM) joins both ways into one
--- list of (plate_no, challan) rows so we can group them by owner.
--- LEFT JOINs keep owners who have no fines (they show 0).
--- ---------------------------------------------------------------------
 CREATE PROCEDURE fines_report()
 BEGIN
     SELECT o.owner_id,
@@ -44,12 +30,6 @@ BEGIN
     ORDER BY total_fines DESC;
 END //
 
--- ---------------------------------------------------------------------
--- toll_revenue_report : successful toll money collected per plaza.
--- Path: Toll_Transaction -> Toll_Lane -> Toll_Plaza.
--- Only 'Success' transactions count as revenue.
--- LEFT JOIN keeps plazas with no successful transactions (they show 0).
--- ---------------------------------------------------------------------
 CREATE PROCEDURE toll_revenue_report()
 BEGIN
     SELECT p.plaza_id,
@@ -65,7 +45,3 @@ BEGIN
 END //
 
 DELIMITER ;
-
--- Try them:
--- CALL fines_report();
--- CALL toll_revenue_report();
